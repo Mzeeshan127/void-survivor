@@ -40,8 +40,23 @@ export default function GameCanvas({active,paused,onHud,onLevel,onFinish,setting
  // enemies: readable silhouettes by class
  for(let e of s.enemies){let q=pos(e),color=e.color||'#ff4bd7';ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(p.y-e.y,p.x-e.x));ctx.shadowBlur=e.kind==='warden'?38:18;ctx.shadowColor=color;ctx.fillStyle=color;ctx.strokeStyle='#120822';ctx.lineWidth=2;ctx.beginPath();if(e.kind==='warden'){ctx.moveTo(0,-e.r*1.35);ctx.lineTo(e.r*.8,-e.r*.45);ctx.lineTo(e.r*1.25,e.r*.8);ctx.lineTo(0,e.r*.55);ctx.lineTo(-e.r*1.25,e.r*.8);ctx.lineTo(-e.r*.8,-e.r*.45)}else if(e.kind==='tank'){ctx.rect(-e.r,-e.r,e.r*2,e.r*2)}else{ctx.moveTo(0,-e.r*1.25);ctx.lineTo(e.r*.9,e.r*.75);ctx.lineTo(0,e.r*.35);ctx.lineTo(-e.r*.9,e.r*.75)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ffdcff';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(0,0,Math.max(2,e.r*.2),0,Math.PI*2);ctx.fill();ctx.restore();if(e.elite){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,e.r+5,0,Math.PI*2);ctx.stroke()}if(e.kind==='warden'||e.elite){ctx.fillStyle='#10152b';ctx.fillRect(q.x-e.r,q.y-e.r-12,e.r*2,5);ctx.fillStyle='#ff5c9c';ctx.fillRect(q.x-e.r,q.y-e.r-12,e.r*2*e.hp/e.maxHp,5)}}
  for(let q of s.particles){let v=pos(q);ctx.globalAlpha=Math.max(0,q.life*2);ctx.fillStyle=q.color;ctx.shadowBlur=10;ctx.shadowColor=q.color;ctx.fillRect(v.x,v.y,4,4)}ctx.globalAlpha=1;ctx.shadowBlur=0;
- // player mech silhouette, aim cone and phase ring
- const px=W()/2,py=H()/2;ctx.save();ctx.translate(px,py);ctx.rotate(p.angle);ctx.shadowBlur=28;ctx.shadowColor='#25eaff';ctx.fillStyle=p.inv>0?'#b8ffff':'#26bff5';ctx.strokeStyle='#d9ffff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-10,-12);ctx.lineTo(-6,-3);ctx.lineTo(-16,9);ctx.lineTo(5,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#0a244b';ctx.beginPath();ctx.arc(1,0,6,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='rgba(52,240,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,22+Math.sin(s.elapsed*8)*2,0,Math.PI*2);ctx.stroke();ctx.restore();
+ // top-down robot survivor: helmet, armor, shoulders, legs and weapon arm
+ const px=W()/2,py=H()/2;ctx.save();ctx.translate(px,py);ctx.rotate(p.angle);const robotGlow=p.inv>0?'#d9ffff':'#28dcff';
+ ctx.save();ctx.globalAlpha=.32;ctx.fillStyle='#1bcfff';ctx.shadowBlur=35;ctx.shadowColor='#1bcfff';ctx.beginPath();ctx.ellipse(-7,13,25,11,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // dash afterimage
+ if(p.inv>0){ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#8ffbff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-45,-8);ctx.lineTo(-18,-8);ctx.moveTo(-42,5);ctx.lineTo(-16,5);ctx.stroke();ctx.restore()}
+ ctx.shadowBlur=25;ctx.shadowColor=robotGlow;ctx.strokeStyle='#d7ffff';ctx.lineWidth=1.6;
+ // legs
+ ctx.fillStyle='#123c67';ctx.beginPath();ctx.roundRect(-15,7,10,14,3);ctx.roundRect(5,7,10,14,3);ctx.fill();ctx.stroke();
+ // torso armor
+ ctx.fillStyle=p.inv>0?'#b6ffff':'#1ca9dc';ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-9,-15);ctx.lineTo(10,-15);ctx.lineTo(16,-4);ctx.lineTo(11,10);ctx.lineTo(-12,10);ctx.closePath();ctx.fill();ctx.stroke();
+ // chest core
+ ctx.fillStyle='#07294d';ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.lineTo(9,4);ctx.lineTo(0,8);ctx.lineTo(-9,4);ctx.closePath();ctx.fill();ctx.strokeStyle='#72f7ff';ctx.stroke();
+ // helmet and visor
+ ctx.fillStyle='#276da5';ctx.beginPath();ctx.arc(0,-19,11,Math.PI,Math.PI*2);ctx.lineTo(11,-15);ctx.lineTo(7,-7);ctx.lineTo(-7,-7);ctx.lineTo(-11,-15);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#031b3d';ctx.beginPath();ctx.roundRect(-8,-19,16,7,3);ctx.fill();ctx.fillStyle='#7cfaff';ctx.fillRect(-5,-17,10,2);
+ // shoulder plates and rifle arm
+ ctx.fillStyle='#2e84b8';ctx.beginPath();ctx.arc(-16,-4,6,0,Math.PI*2);ctx.arc(16,-4,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1d6a99';ctx.fillRect(10,-2,20,6);ctx.fillStyle='#9fffff';ctx.fillRect(29,-1,8,2);
+ ctx.restore();ctx.strokeStyle='rgba(52,240,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,26+Math.sin(s.elapsed*8)*2,0,Math.PI*2);ctx.stroke();ctx.restore();
  if(now-hud>100){hud=now;let boss=s.enemies.find((e:E)=>e.kind==='warden');live.current.onHud({hp:p.hp,maxHp:p.maxHp,xp:p.xp,need:p.need,level:p.level,score:Math.floor(p.score),wave:s.wave,kills:p.kills,weapon:weapons[s.weapon].name,dash:Math.max(0,p.dash),time:s.elapsed,boss:boss?{hp:boss.hp,max:boss.maxHp}:undefined})}}
  raf=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(raf);window.removeEventListener('void-upgrade',applyUpgrade as EventListener);removeEventListener('resize',resize);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);c.removeEventListener('pointermove',pointer);c.removeEventListener('pointerdown',down);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up)}} ,[active]);
  return <canvas ref={canvas} className="game-canvas" aria-label="Void Survivor game arena" />;
